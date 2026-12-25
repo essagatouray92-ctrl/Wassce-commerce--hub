@@ -1,0 +1,1135 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WASSCE Commerce Study Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: '#0f2942',
+            'navy-light': '#1a3c5e',
+            teal: '#0d9488',
+            'teal-dark': '#0f766e',
+            softbg: '#f4f6f9',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-panel-animate { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    .modal-bg-animate { animation: fadeIn 0.2s ease-out; }
+    @media (min-width: 768px) {
+      @keyframes slideInRight {
+        from { transform: translateX(40px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      .modal-panel-animate { animation: slideInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    }
+  </style>
+</head>
+<body class="bg-softbg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Header & Progress Tracker -->
+  <header class="sticky top-0 z-30 bg-navy text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-teal flex items-center justify-center shrink-0 shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">WASSCE Commerce Study Hub</h1>
+            <p class="text-xs sm:text-sm text-teal-200 font-medium truncate">Complete Grade 10–12 (SS1–SS3) Syllabus</p>
+          </div>
+        </div>
+        <button id="resetProgressBtn" type="button" class="text-xs font-medium text-slate-300 hover:text-white underline underline-offset-2 shrink-0 py-1 px-2">
+          Reset
+        </button>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-3 bg-navy-light/70 rounded-xl p-2.5 border border-white/10">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-200">Overall Syllabus Progress</span>
+          <span id="progressLabel" class="font-bold text-teal-200">0 / 30 Completed (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-navy rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-teal rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <!-- Search & Grade Filter Controls -->
+    <section aria-label="Search and filter syllabus" class="mb-6 space-y-3.5">
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search any topic, subtopic, or keyword (e.g., ECOWAS, cheque, insurance)..."
+          class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 shadow-sm text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-teal focus:border-teal transition"
+        />
+      </div>
+
+      <!-- Grade Filter Tabs -->
+      <div id="gradeTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+    </section>
+
+    <!-- Results Count -->
+    <div class="flex items-center justify-between mb-4">
+      <p id="resultsCount" class="text-xs sm:text-sm font-semibold text-slate-500">Showing 30 topics</p>
+      <span class="text-xs text-slate-400 hidden sm:inline">Tap any card to study notes &amp; quiz</span>
+    </div>
+
+    <!-- Topics Container (Grouped by Grade) -->
+    <div id="topicsContainer" class="space-y-8"></div>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-12 px-4 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+      <p class="text-base sm:text-lg font-bold text-navy mb-1">No matching topics found</p>
+      <p class="text-sm text-slate-500 mb-4">Try a different keyword or switch back to All Grades.</p>
+      <button id="clearFiltersBtn" type="button" class="px-4 py-2.5 rounded-xl bg-teal text-white text-sm font-semibold hover:bg-teal-dark transition">
+        Show All 30 Topics
+      </button>
+    </div>
+  </main>
+
+  <!-- Study Resources Footer -->
+  <footer class="bg-navy text-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <h2 class="text-lg font-bold text-white mb-1">Extra Study Resources</h2>
+          <p class="text-sm text-slate-300 max-w-md">
+            Reinforce what you learn with free video lessons and practice exercises on trusted learning platforms.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://www.khanacademy.org" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal hover:bg-teal-dark text-white text-sm font-semibold transition shadow-sm">
+            <span>Khan Academy</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-light hover:bg-white/20 border border-white/15 text-white text-sm font-semibold transition shadow-sm">
+            <span>YouTube Tutorials</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-6 pt-4 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <p>WASSCE Commerce Study Hub — Complete SS1–SS3 Revision Companion</p>
+        <p>Progress is saved automatically on this device.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Study Modal / Drawer -->
+  <div id="studyModal" class="fixed inset-0 z-50 hidden flex items-end md:items-center justify-center md:p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalBackdrop" class="modal-bg-animate absolute inset-0 bg-navy/70 backdrop-blur-sm"></div>
+    <div class="modal-panel-animate relative w-full md:max-w-2xl h-[92vh] md:h-auto md:max-h-[90vh] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-navy text-white px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="modalGradeBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal text-white"></span>
+            <span id="modalTopicNum" class="text-xs text-slate-300 font-medium"></span>
+          </div>
+          <h2 id="modalTitle" class="text-lg sm:text-xl font-bold leading-snug"></h2>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close topic view" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div id="modalBody" class="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+        <!-- Key Summary Notes -->
+        <section>
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-navy mb-2.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal"></span>
+            Key Summary Notes
+          </h3>
+          <ul id="modalNotes" class="space-y-2.5 bg-softbg p-4 rounded-xl border border-slate-200 text-sm text-slate-700 leading-relaxed"></ul>
+        </section>
+
+        <!-- WASSCE Exam Tips -->
+        <section>
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-navy mb-2.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            WASSCE Exam Tips
+          </h3>
+          <ul id="modalTips" class="space-y-2 bg-amber-50 border border-amber-200/80 p-4 rounded-xl text-sm text-slate-800 leading-relaxed"></ul>
+        </section>
+
+        <!-- Interactive Self-Check Quiz -->
+        <section class="pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-navy flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-navy"></span>
+              Self-Check Quiz
+            </h3>
+            <span id="quizScoreBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600"></span>
+          </div>
+          <div id="modalQuiz" class="space-y-4"></div>
+        </section>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="border-t border-slate-200 bg-softbg px-5 py-3.5 flex items-center gap-3 shrink-0">
+        <button id="toggleCompleteBtn" type="button" class="flex-1 py-3 px-4 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm"></button>
+        <button id="doneModalBtn" type="button" class="py-3 px-5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-navy text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-white/10"></div>
+
+  <script>
+    const GRADE_TABS = [
+      { id: "all", label: "All Grades" },
+      { id: "Grade 10 (SS1)", label: "Grade 10 (SS1)" },
+      { id: "Grade 11 (SS2)", label: "Grade 11 (SS2)" },
+      { id: "Grade 12 (SS3)", label: "Grade 12 (SS3)" }
+    ];
+
+    const TOPICS = [
+      // ==================== GRADE 10 (SS1) ====================
+      {
+        id: 1,
+        grade: "Grade 10 (SS1)",
+        title: "Introduction to Commerce & History of Commerce",
+        summary: "Scope of commerce, barter trade, emergence of money, and how commerce evolved to today.",
+        notes: [
+          "Commerce comprises all activities involved in the distribution and exchange of goods and services from producers to final consumers (Trade + Aids to Trade).",
+          "Trade by barter (exchanging goods for goods) suffered from double coincidence of wants, lack of a standard measure of value, indivisibility, and storage problems.",
+          "The introduction of money, specialization, transport, and e-commerce transformed local barter into modern global trade."
+        ],
+        tips: [
+          "In WASSCE essays, clearly distinguish between Commerce (exchange and distribution) and Industry (production of goods).",
+          "Always list at least four problems of barter trade when asked why money replaced it."
+        ],
+        quiz: [
+          { q: "Which of the following is a major problem of trade by barter?", options: ["High inflation", "Double coincidence of wants", "Bank charges", "Customs duties"], a: 1, exp: "Both parties had to want exactly what the other was offering at the same time." },
+          { q: "Commerce is broadly divided into Trade and what?", options: ["Agriculture", "Aids to Trade", "Mining", "Taxation"], a: 1, exp: "Commerce = Trade + Aids to Trade (banking, insurance, transport, warehousing, advertising, communication)." }
+        ]
+      },
+      {
+        id: 2,
+        grade: "Grade 10 (SS1)",
+        title: "Occupation (Industrial, Commercial, Direct Services)",
+        summary: "Classification of human economic activities into industrial, commercial, and direct services.",
+        notes: [
+          "Industrial occupations extract raw materials (extractive), convert them into finished goods (manufacturing), or assemble structures (constructive).",
+          "Commercial occupations facilitate exchange—trading, banking, insurance, warehousing, transport, advertising, and communication.",
+          "Direct services provide personal services directly to consumers (e.g., doctors, teachers, lawyers, barbers)."
+        ],
+        tips: [
+          "Do not confuse 'direct services' (paid directly by the client) with 'indirect services' (paid by the government via taxes, e.g., police, soldiers).",
+          "Objective questions often ask you to classify a specific job like 'carpenter' (manufacturing/constructive) or 'broker' (commercial)."
+        ],
+        quiz: [
+          { q: "Which category does a commercial bank teller belong to?", options: ["Extractive occupation", "Commercial occupation", "Direct service", "Constructive occupation"], a: 1, exp: "Banking is an aid to trade, making it a commercial occupation." },
+          { q: "Mining and fishing are examples of:", options: ["Extractive industry", "Manufacturing industry", "Direct services", "Retail trade"], a: 0, exp: "Extractive occupations obtain raw materials directly from nature." }
+        ]
+      },
+      {
+        id: 3,
+        grade: "Grade 10 (SS1)",
+        title: "Production, Division of Labour & Specialization",
+        summary: "Factors of production, stages of production, and the merits and demerits of specialization.",
+        notes: [
+          "Production is the creation of utility (form, place, time, and possession utility) to satisfy human wants.",
+          "Factors of production and their rewards: Land (rent), Labour (wages/salaries), Capital (interest), and Entrepreneur (profit).",
+          "Division of labour breaks work into small tasks assigned to specialists, increasing output and skill, though it can cause monotony and interdependence."
+        ],
+        tips: [
+          "Remember that production is only complete when goods reach the final consumer.",
+          "Always state the reward for each factor of production accurately in structured questions."
+        ],
+        quiz: [
+          { q: "What is the reward paid to the entrepreneur?", options: ["Rent", "Wages", "Interest", "Profit"], a: 3, exp: "The entrepreneur bears business risk and earns profit as a reward." },
+          { q: "A common disadvantage of division of labour is:", options: ["Lower output", "Monotony and boredom", "Higher training time", "Reduced skill"], a: 1, exp: "Repeating the same simple task continuously can cause boredom." }
+        ]
+      },
+      {
+        id: 4,
+        grade: "Grade 10 (SS1)",
+        title: "Trade & Home Trade (Retail & Wholesale Trade)",
+        summary: "Difference between home and foreign trade, and the functions of retailers and wholesalers.",
+        notes: [
+          "Home (domestic) trade occurs within the borders of a single country using one currency and common trade laws.",
+          "Retailers buy in small quantities from wholesalers and sell in single units to final consumers, offering convenience, credit, and advice.",
+          "Wholesalers buy in bulk from producers, break bulk, store goods, and distribute them to retailers."
+        ],
+        tips: [
+          "Be ready to explain why 'home trade' needs no customs duties or foreign exchange.",
+          "Know the key difference: wholesalers sell for resale; retailers sell for final consumption."
+        ],
+        quiz: [
+          { q: "Buying and selling goods within the borders of one country is called:", options: ["Entrepot trade", "Home trade", "Export trade", "Foreign trade"], a: 1, exp: "Home or domestic trade takes place inside a single country." },
+          { q: "Who forms the final link in the chain of distribution to consumers?", options: ["Wholesaler", "Producer", "Retailer", "Importer"], a: 2, exp: "Retailers sell directly to final consumers." }
+        ]
+      },
+      {
+        id: 5,
+        grade: "Grade 10 (SS1)",
+        title: "Small & Large Scale Retailing",
+        summary: "Modern retailing trends including branding, after-sales service, self-service, and supermarkets.",
+        notes: [
+          "Small-scale retailers include hawkers, mobile shops, kiosks, and unit/tied shops—requiring little capital and offering personal service.",
+          "Large-scale retailers include supermarkets, chain/multiple stores, department stores, hypermarkets, and mail-order firms.",
+          "Modern trends: self-service (reduces wage costs, speeds shopping), branding (builds identity), and after-sales service (warranties, repairs)."
+        ],
+        tips: [
+          "Compare supermarkets (mostly food/household goods, self-service) with department stores (many specialized sections under one roof).",
+          "Highlight impulse buying as a common advantage of self-service for the retailer."
+        ],
+        quiz: [
+          { q: "A retail store divided into separate sections selling different lines under one roof is a:", options: ["Department store", "Kiosk", "Vending machine", "Hawker"], a: 0, exp: "Department stores operate many specialized departments under one management." },
+          { q: "Providing warranties, installation, and free repairs is known as:", options: ["Branding", "After-sales service", "Self-service", "Wholesale breaking"], a: 1, exp: "After-sales services support customers after they buy a product." }
+        ]
+      },
+      {
+        id: 6,
+        grade: "Grade 10 (SS1)",
+        title: "Wholesale Trade & Channels of Distribution",
+        summary: "Types of wholesalers, functions, and reasons why the wholesaler may be bypassed.",
+        notes: [
+          "Typical channel: Producer → Wholesaler → Retailer → Consumer.",
+          "Wholesalers perform bulk-breaking, warehousing, financing (credit), price stabilization, and market information gathering.",
+          "Wholesalers can be eliminated when dealing with perishable goods, custom-made goods, branded goods sold direct, or large supermarkets."
+        ],
+        tips: [
+          "WASSCE loves asking: 'Explain five circumstances under which the wholesaler may be bypassed.'",
+          "Remember that eliminating the wholesaler does NOT eliminate their functions—someone else must perform them."
+        ],
+        quiz: [
+          { q: "Which product is most likely to bypass the wholesaler?", options: ["Canned milk", "Fresh bread and flowers", "Matches", "Plastic buckets"], a: 1, exp: "Perishable items must reach consumers quickly to avoid spoilage." },
+          { q: "Buying in large quantities and selling in smaller lots is called:", options: ["Branding", "Breaking bulk", "Hedging", "Arbitrage"], a: 1, exp: "Wholesalers break bulk so retailers can buy manageable quantities." }
+        ]
+      },
+      {
+        id: 7,
+        grade: "Grade 10 (SS1)",
+        title: "Foreign (International) Trade & Balance of Payments",
+        summary: "Imports, exports, entrepot trade, visible/invisible trade, and Balance of Trade vs. Payments.",
+        notes: [
+          "Foreign trade covers import, export, and entrepot trade (importing goods specifically to re-export them).",
+          "Visible trade involves physical goods; invisible trade involves services such as tourism, shipping, banking, and insurance.",
+          "Balance of Trade (BoT) compares visible exports and visible imports; Balance of Payments (BoP) records ALL economic transactions with the rest of the world."
+        ],
+        tips: [
+          "Common exam trap: Do NOT confuse Balance of Trade (goods only) with Balance of Payments (goods, services, and capital flows).",
+          "Favourable BoT means visible exports exceed visible imports."
+        ],
+        quiz: [
+          { q: "Importing goods only to re-export them to another country is called:", options: ["Home trade", "Entrepot trade", "Barter trade", "Counter trade"], a: 1, exp: "Entrepot trade acts as a re-export hub." },
+          { q: "Which item is classified as an invisible export?", options: ["Cocoa beans", "Crude oil", "Tourism services sold to foreigners", "Imported cars"], a: 2, exp: "Services sold to foreign visitors earn foreign exchange without shipping physical goods." }
+        ]
+      },
+      {
+        id: 8,
+        grade: "Grade 10 (SS1)",
+        title: "Documents Used in Home & Foreign Trade",
+        summary: "Invoice, rebate, trade discount, credit/debit notes, bill of lading, and certificate of origin.",
+        notes: [
+          "Home trade flow: Letter of Enquiry → Quotation → Order → Delivery Note → Invoice → Credit/Debit Note → Statement of Account → Receipt.",
+          "Trade discount reduces the catalogue price for traders; cash discount rewards prompt payment; rebate is a partial refund after purchase.",
+          "Foreign trade documents include the Bill of Lading (contract of carriage, receipt, document of title), Consular Invoice, and Certificate of Origin."
+        ],
+        tips: [
+          "Credit Note = seller reduces amount owed (overcharge/returns); Debit Note = seller increases amount owed (undercharge).",
+          "Know what E. & O.E. stands for: Errors and Omissions Excepted."
+        ],
+        quiz: [
+          { q: "Which foreign trade document serves as a receipt, contract of carriage, and document of title?", options: ["Debit note", "Bill of Lading", "Quotation", "Order form"], a: 1, exp: "The Bill of Lading fulfills all three roles in sea transport." },
+          { q: "A seller sends a credit note when a buyer has been:", options: ["Undercharged", "Overcharged", "Given a cash discount", "Denied a loan"], a: 1, exp: "Credit notes reduce the buyer's balance after an overcharge or returned goods." }
+        ]
+      },
+      {
+        id: 9,
+        grade: "Grade 10 (SS1)",
+        title: "Customs and Excise Duties & Export/Import Procedures",
+        summary: "Tariffs, excise duties, customs authority functions, and steps to clear imports/exports.",
+        notes: [
+          "Customs duties are taxes on imported/exported goods (ad valorem = % of value; specific = fixed amount per unit).",
+          "Excise duties are taxes levied on certain goods manufactured and consumed within the country (e.g., tobacco, alcohol).",
+          "Customs authorities collect revenue, prevent smuggling, enforce quotas/embargoes, and compile trade statistics."
+        ],
+        tips: [
+          "Differentiate clearly between Customs Duty (cross-border) and Excise Duty (locally produced goods).",
+          "Goods awaiting customs duty payment are kept in a bonded warehouse."
+        ],
+        quiz: [
+          { q: "A tax levied on goods manufactured within the country is called:", options: ["Import tariff", "Excise duty", "Ad valorem duty", "Quota"], a: 1, exp: "Excise duties apply to domestically produced goods." },
+          { q: "A customs duty charged as a percentage of the value of goods is:", options: ["Specific duty", "Ad valorem duty", "Rebate", "Embargo"], a: 1, exp: "'Ad valorem' means 'according to value'." }
+        ]
+      },
+
+      // ==================== GRADE 11 (SS2) ====================
+      {
+        id: 10,
+        grade: "Grade 11 (SS2)",
+        title: "Business Units: Sole Proprietorship & Partnership",
+        summary: "Formation, ownership, capital, liability, and dissolution of sole traders and partnerships.",
+        notes: [
+          "Sole proprietorship is owned and controlled by one person; easy to start and quick decisions, but limited capital and unlimited liability.",
+          "Partnership involves 2–20 partners (generally) who pool capital and skills, governed by a Partnership Deed.",
+          "Both usually carry unlimited liability—personal assets may be used to pay business debts."
+        ],
+        tips: [
+          "In the absence of a Partnership Deed, profits and losses are shared equally.",
+          "Always mention 'unlimited liability' and 'lack of continuity' as key disadvantages."
+        ],
+        quiz: [
+          { q: "If there is no Partnership Deed, how are profits shared?", options: ["By age", "Equally", "Only to the senior partner", "By hours worked"], a: 1, exp: "Without an agreement, partnership profits and losses are split equally." },
+          { q: "Which feature describes a sole trader's risk of losing personal property?", options: ["Limited liability", "Unlimited liability", "Perpetual succession", "Separate legal entity"], a: 1, exp: "Unlimited liability means personal assets can settle business debts." }
+        ]
+      },
+      {
+        id: 11,
+        grade: "Grade 11 (SS2)",
+        title: "Public Enterprises & Cooperative Societies",
+        summary: "State-owned corporations and member-owned cooperatives operating for public or mutual benefit.",
+        notes: [
+          "Public enterprises (corporations/parastatals) are owned and financed by the government to provide essential services (e.g., electricity, water).",
+          "Cooperative societies are owned democratically by members ('one member, one vote') to promote mutual welfare.",
+          "Main types of cooperatives: consumer, producer, thrift & credit, and wholesale cooperatives."
+        ],
+        tips: [
+          "Public corporations aim at public welfare rather than maximum profit.",
+          "Remember: In cooperatives, dividends are based on patronage (purchases), not just shareholdings."
+        ],
+        quiz: [
+          { q: "What voting principle governs a cooperative society?", options: ["One share, one vote", "One member, one vote", "Seniority rule", "Government appointment"], a: 1, exp: "Cooperatives are strictly democratic regardless of share size." },
+          { q: "Public enterprises are primarily established to:", options: ["Maximize shareholder dividends", "Provide essential services", "Speculate on stocks", "Eliminate all taxes"], a: 1, exp: "Governments run public corporations to deliver vital public utilities." }
+        ]
+      },
+      {
+        id: 12,
+        grade: "Grade 11 (SS2)",
+        title: "Limited Liability Companies & Amalgamations",
+        summary: "Private (Ltd) vs. Public (PLC) companies, formation documents, and mergers/acquisitions.",
+        notes: [
+          "Limited companies are separate legal entities with perpetual succession and limited liability for shareholders.",
+          "Private Ltd cannot sell shares to the general public or transfer shares freely; Public Ltd (PLC) can offer shares publicly via the Stock Exchange.",
+          "Key documents: Memorandum of Association (external relations), Articles of Association (internal rules), and Certificate of Incorporation."
+        ],
+        tips: [
+          "Contrast horizontal merger (same industry/stage), vertical merger (different stages), and conglomerate (unrelated businesses).",
+          "Only a PLC requires a Certificate of Trading before starting business."
+        ],
+        quiz: [
+          { q: "Which document sets out the internal management rules of a company?", options: ["Memorandum of Association", "Articles of Association", "Prospectus", "Bill of Lading"], a: 1, exp: "Articles of Association regulate internal company operations." },
+          { q: "A merger between two competing banks is a:", options: ["Vertical merger", "Horizontal merger", "Conglomerate", "Sole partnership"], a: 1, exp: "Horizontal mergers combine firms operating at the same stage of the same industry." }
+        ]
+      },
+      {
+        id: 13,
+        grade: "Grade 11 (SS2)",
+        title: "Capital & Credit",
+        summary: "Fixed, working, and loan capital alongside hire purchase, deferred payment, and leasing.",
+        notes: [
+          "Capital types: Fixed (machinery, buildings), Working/Circulating (cash, raw materials, stock), and Loan/Borrowed capital (debentures, bank loans).",
+          "Hire purchase: Buyer pays in instalments, gets possession immediately, but ownership transfers only after the final payment.",
+          "Deferred payment: Ownership transfers immediately on the first deposit, so the seller cannot repossess the goods if the buyer defaults."
+        ],
+        tips: [
+          "Exam favourite: State the exact moment ownership transfers in Hire Purchase vs. Deferred Payment.",
+          "Leasing allows a firm to use expensive equipment without buying it outright."
+        ],
+        quiz: [
+          { q: "Under Hire Purchase, when does legal ownership pass to the buyer?", options: ["On signing the form", "After the first deposit", "After the final instalment is paid", "Never"], a: 2, exp: "Ownership remains with the seller until full payment is made." },
+          { q: "Which of the following is an example of fixed capital?", options: ["Raw cotton", "Cash in till", "Factory building", "Stock for resale"], a: 2, exp: "Fixed capital refers to long-lasting assets used repeatedly in production." }
+        ]
+      },
+      {
+        id: 14,
+        grade: "Grade 11 (SS2)",
+        title: "Banking: Central, Commercial & Specialized Banks",
+        summary: "Functions of the Central Bank, commercial banks, and development/merchant banks.",
+        notes: [
+          "Central Bank: Sole issuer of currency, banker to the government, banker's bank, lender of last resort, and controller of monetary policy.",
+          "Commercial banks: Accept deposits (savings, current, fixed), grant loans/overdrafts, safeguard valuables, and facilitate payments.",
+          "Specialized banks include merchant banks (corporate finance), development banks (long-term industrial loans), and mortgage banks (housing)."
+        ],
+        tips: [
+          "Differentiate between a loan (fixed sum, interest on total) and an overdraft (withdrawing above balance on a current account).",
+          "Remember monetary policy tools: Bank Rate, Open Market Operations (OMO), and Cash Reserve Ratio."
+        ],
+        quiz: [
+          { q: "Which institution serves as the 'lender of last resort'?", options: ["Commercial bank", "Central bank", "Mortgage bank", "Cooperative bank"], a: 1, exp: "The Central Bank lends to commercial banks during liquidity shortages." },
+          { q: "An overdraft facility is normally granted on a:", options: ["Savings account", "Current account", "Fixed deposit account", "Joint savings book"], a: 1, exp: "Overdrafts are linked to current accounts." }
+        ]
+      },
+      {
+        id: 15,
+        grade: "Grade 11 (SS2)",
+        title: "Money, Cheques & Electronic Banking",
+        summary: "Qualities/functions of money, parts and crossings of cheques, and e-banking channels.",
+        notes: [
+          "Functions of money: Medium of exchange, measure of value, store of value, and standard of deferred payment.",
+          "Parties to a cheque: Drawer (writes it), Drawee (the bank), and Payee (receives payment). Crossing a cheque forces payment through a bank account.",
+          "Electronic banking includes ATMs, POS terminals, mobile money, internet banking, and electronic funds transfer (EFT)."
+        ],
+        tips: [
+          "Learn common reasons a cheque may be dishonoured ('bounced'): insufficient funds, irregular signature, stale/post-dated cheque, or words not matching figures.",
+          "A stale cheque is usually older than 6 months."
+        ],
+        quiz: [
+          { q: "Who is the 'drawer' of a cheque?", options: ["The bank", "The person who writes and signs it", "The person paid", "The postman"], a: 1, exp: "The drawer is the account holder issuing the cheque." },
+          { q: "Why is a cheque crossed with two parallel lines?", options: ["To cancel it", "To ensure it is paid into a bank account for security", "To make it payable in cash only", "To double its value"], a: 1, exp: "Crossing prevents cashing over the counter, making it traceable." }
+        ]
+      },
+      {
+        id: 16,
+        grade: "Grade 11 (SS2)",
+        title: "Insurance",
+        summary: "Principles of insurance (Utmost Good Faith, Indemnity, Subrogation) and policy types.",
+        notes: [
+          "Insurance pools premiums from many to compensate the few who suffer an insurable loss (fire, theft, marine, motor, fidelity guarantee).",
+          "Key principles: Insurable Interest, Utmost Good Faith, Indemnity (no profiting from loss), Subrogation, Contribution, and Proximate Cause.",
+          "Life assurance covers events certain to happen (death or maturity) and is NOT a contract of indemnity."
+        ],
+        tips: [
+          "Always remember: Life assurance ≠ Indemnity (human life cannot be valued precisely in cash).",
+          "Subrogation stops the insured from collecting compensation twice for the same loss."
+        ],
+        quiz: [
+          { q: "Which principle prevents the insured from making a profit out of a loss?", options: ["Utmost Good Faith", "Indemnity", "Insurable Interest", "Proximate Cause"], a: 1, exp: "Indemnity restores you to your financial position right before the loss." },
+          { q: "Which contract is NOT a contract of indemnity?", options: ["Fire insurance", "Motor insurance", "Life assurance", "Burglary insurance"], a: 2, exp: "Life assurance pays a fixed agreed sum, not an exact valuation of loss." }
+        ]
+      },
+      {
+        id: 17,
+        grade: "Grade 11 (SS2)",
+        title: "Warehousing",
+        summary: "Types of warehouses (bonded, public, private, state) and their role in stabilizing prices.",
+        notes: [
+          "Warehousing removes the barrier of time by storing goods safely from production until consumption.",
+          "Types: Bonded (customs-controlled until duty is paid), Public (rented to anyone), Private (owned by big firms), and State (government reserves).",
+          "It stabilizes prices, prevents shortages, protects against spoilage, and allows branding, grading, and packaging."
+        ],
+        tips: [
+          "Exam favourite: Explain how bonded warehouses help importers manage cash flow (they pay duty only when removing goods).",
+          "Tie warehousing directly to 'time utility'."
+        ],
+        quiz: [
+          { q: "Where are dutiable imported goods kept before customs duty is paid?", options: ["Retail shop", "Bonded warehouse", "Private home", "State market"], a: 1, exp: "Bonded warehouses are supervised by customs until duties are settled." },
+          { q: "Warehousing mainly creates which type of utility?", options: ["Form utility", "Time utility", "Place utility", "Ownership utility"], a: 1, exp: "Storing goods until they are needed creates time utility." }
+        ]
+      },
+      {
+        id: 18,
+        grade: "Grade 11 (SS2)",
+        title: "Transportation",
+        summary: "Road, rail, water, air, pipeline, and containerization in modern commerce.",
+        notes: [
+          "Transportation removes the barrier of place, widening markets and supporting division of labour.",
+          "Road (door-to-door flexibility), Rail (heavy/bulky over land), Water/Sea (cheapest for heavy international cargo), Air (fastest for urgent/perishable), Pipeline (liquids/gases).",
+          "Containerization packs cargo in standardized metal boxes for fast, secure transfer between ships, trains, and trucks."
+        ],
+        tips: [
+          "When asked to choose the best mode of transport, consider urgency, weight, distance, fragility, and value of the goods.",
+          "Mention reduced pilferage and faster loading as key merits of containerization."
+        ],
+        quiz: [
+          { q: "Which transport mode is best for carrying crude oil continuously over land?", options: ["Air", "Pipeline", "Road", "Sea"], a: 1, exp: "Pipelines efficiently transport liquids and gases continuously." },
+          { q: "Which advantage is unique to road transport?", options: ["Fastest globally", "Door-to-door delivery", "Cheapest for heavy ore across oceans", "No weather impact"], a: 1, exp: "Road vehicles deliver directly from seller to buyer." }
+        ]
+      },
+      {
+        id: 19,
+        grade: "Grade 11 (SS2)",
+        title: "Communication",
+        summary: "Postal services, telecommunication, courier services, and modern digital tools.",
+        notes: [
+          "Communication is the exchange of information between buyers, sellers, and stakeholders to speed up trade.",
+          "Traditional: Postal services (letters, registered mail, parcels), courier services (fast door-to-door), and landline telephony.",
+          "Modern digital: Email, mobile phones, video conferencing, websites, and instant messaging—drastically cutting transaction delays."
+        ],
+        tips: [
+          "Courier services compete with national post offices by offering guaranteed speed, tracking, and door-to-door delivery.",
+          "Highlight how poor communication can lead to missed orders and delayed payments."
+        ],
+        quiz: [
+          { q: "Which service guarantees fast, tracked door-to-door delivery of urgent parcels?", options: ["Ordinary surface mail", "Courier service", "Telegram", "Newspaper ad"], a: 1, exp: "Couriers specialize in rapid, trackable parcel and document delivery." },
+          { q: "Why is email preferred over regular letters for international orders?", options: ["It requires stamps", "It is instant and low-cost", "It cannot attach documents", "It only works locally"], a: 1, exp: "Email transmits orders and invoices instantly worldwide." }
+        ]
+      },
+
+      // ==================== GRADE 12 (SS3) ====================
+      {
+        id: 20,
+        grade: "Grade 12 (SS3)",
+        title: "Advertising",
+        summary: "Informative, persuasive, and competitive advertising, media choices, merits and demerits.",
+        notes: [
+          "Advertising communicates information about goods/services to persuade a mass audience to buy.",
+          "Types: Informative (facts, prices, hours), Persuasive (emotional appeal), Competitive (winning share from rivals), and Generic (promoting a whole product class).",
+          "Media: Television, radio, newspapers, billboards, and digital/social media."
+        ],
+        tips: [
+          "Balanced essay: Praise advertising for informing buyers and creating jobs, but note it can mislead or raise final unit prices.",
+          "Radio reaches rural areas widely in West Africa at relatively low cost."
+        ],
+        quiz: [
+          { q: "An ad that simply announces a store's opening hours and location is:", options: ["Informative", "Persuasive", "Competitive", "Subliminal"], a: 0, exp: "Informative advertising shares objective, factual details." },
+          { q: "Which medium combines both audio and visual demonstration?", options: ["Radio", "Television", "Newspaper", "Poster"], a: 1, exp: "TV allows live product demonstration with sound and motion." }
+        ]
+      },
+      {
+        id: 21,
+        grade: "Grade 12 (SS3)",
+        title: "Tourism & Hospitality in Commerce",
+        summary: "Economic contribution of tourism, forms of tourism, and hospitality services.",
+        notes: [
+          "Tourism is traveling away from home for leisure, business, education, or cultural purposes; hospitality provides lodging, food, and guest services.",
+          "Commercial benefits: Earns foreign exchange (invisible export), creates jobs, stimulates local crafts, and improves infrastructure.",
+          "Challenges: Seasonal demand, environmental strain, and heavy investment costs."
+        ],
+        tips: [
+          "Always classify spending by foreign tourists as an 'invisible export' in the Balance of Payments.",
+          "List local examples of attractions (heritage sites, beaches, national parks, festivals)."
+        ],
+        quiz: [
+          { q: "Foreign tourists spending money in hotels represent an:", options: ["Invisible export", "Visible import", "Excise duty", "Entrepot loss"], a: 0, exp: "Tourism brings foreign currency into the host country as a service export." },
+          { q: "Which sector provides accommodation, meals, and guest comfort?", options: ["Mining", "Hospitality", "Warehousing", "Arbitrage"], a: 1, exp: "Hospitality encompasses hotels, restaurants, and catering services." }
+        ]
+      },
+      {
+        id: 22,
+        grade: "Grade 12 (SS3)",
+        title: "Stock Exchange & Capital Market",
+        summary: "Trading of shares and debentures, role of brokers, jobbers, bulls, bears, and stags.",
+        notes: [
+          "The Stock Exchange is an organized market for buying and selling existing shares, stocks, bonds, and debentures.",
+          "Brokers act as agents buying/selling for clients for a commission; Jobbers (market makers) trade for themselves to earn a jobber's turn.",
+          "Speculators: Bulls (expect prices to rise), Bears (expect prices to fall), and Stags (buy new issues hoping to resell quickly at a profit)."
+        ],
+        tips: [
+          "Common exam trap: Remember that Shares earn dividends (owners); Debentures earn fixed interest (creditors).",
+          "Use the memory aid: Bulls push prices UP with horns; Bears swipe prices DOWN with paws."
+        ],
+        quiz: [
+          { q: "A speculator who expects share prices to rise and buys now is a:", options: ["Bear", "Bull", "Stag", "Broker"], a: 1, exp: "Bulls anticipate rising market prices." },
+          { q: "What do debenture holders receive on their investment?", options: ["Dividends", "Fixed interest", "Wages", "Rent"], a: 1, exp: "Debentures are long-term loans earning fixed interest." }
+        ]
+      },
+      {
+        id: 23,
+        grade: "Grade 12 (SS3)",
+        title: "Second-Tier Securities Market (SSM) & Commodity Exchange",
+        summary: "Helping small/medium companies raise capital, plus organized trading of raw commodities.",
+        notes: [
+          "The Second-Tier Securities Market (SSM) helps smaller and growing businesses raise capital with less strict listing requirements than the main Stock Exchange.",
+          "A Commodity Exchange trades standardized contracts for raw agricultural and mineral products (e.g., cocoa, coffee, gold, crude oil).",
+          "Commodity exchanges promote fair pricing, grade standardization, and risk hedging."
+        ],
+        tips: [
+          "Highlight that SSM encourages indigenous entrepreneurship by lowering entry barriers to the capital market.",
+          "Contrast the Stock Exchange (financial securities) with the Commodity Exchange (primary commodities)."
+        ],
+        quiz: [
+          { q: "The main purpose of the Second-Tier Securities Market (SSM) is to:", options: ["Ban foreign firms", "Help smaller firms access capital market funding", "Sell retail groceries", "Issue currency"], a: 1, exp: "SSM has lighter listing requirements tailored to SMEs." },
+          { q: "Which of these is traded on a Commodity Exchange?", options: ["Company shares", "Raw cocoa and gold", "Life insurance policies", "Bank overdrafts"], a: 1, exp: "Commodity exchanges deal in primary raw materials." }
+        ]
+      },
+      {
+        id: 24,
+        grade: "Grade 12 (SS3)",
+        title: "Business Environment, Social Responsibility & Ethics",
+        summary: "Internal and external business factors, corporate social responsibility (CSR), and ethics.",
+        notes: [
+          "Business environment includes internal factors (staff, finance, culture) and external factors (economic, legal, technological, social, political).",
+          "Social responsibility (CSR) means operating in ways that benefit society—safe products, pollution control, fair wages, and community projects.",
+          "Business ethics are moral principles guiding fair conduct, honesty in advertising, and transparency."
+        ],
+        tips: [
+          "Give concrete CSR examples: building community clinics/schools, proper waste disposal, and awarding scholarships.",
+          "Note that ignoring ethics can destroy brand reputation and lead to legal penalties."
+        ],
+        quiz: [
+          { q: "A firm funding a community borehole is practicing:", options: ["Social responsibility (CSR)", "Deregulation", "Price fixing", "Arbitrage"], a: 0, exp: "CSR involves voluntary actions that improve community welfare." },
+          { q: "Which is an external factor in the business environment?", options: ["Staff morale", "Government tax laws", "Office layout", "Company culture"], a: 1, exp: "Tax laws are set outside the firm by government." }
+        ]
+      },
+      {
+        id: 25,
+        grade: "Grade 12 (SS3)",
+        title: "Consumer Protection",
+        summary: "Consumer rights, protection agencies, and legislation against unfair trade practices.",
+        notes: [
+          "Consumers need protection from unsafe goods, misleading ads, fake weights/measures, hoarding, and overpricing.",
+          "Core consumer rights: Right to safety, to be informed, to choose, to be heard, to redress, and to consumer education.",
+          "Enforced through government agencies (standards bureaus, food & drug boards), consumer associations, and courts."
+        ],
+        tips: [
+          "Remember the Latin phrase 'Caveat Emptor' (let the buyer beware) and explain why modern laws still protect buyers.",
+          "List at least four rights of the consumer accurately."
+        ],
+        quiz: [
+          { q: "What does 'Caveat Emptor' mean?", options: ["Seller beware", "Let the buyer beware", "Free delivery", "No tax applies"], a: 1, exp: "It advises buyers to inspect goods carefully before buying." },
+          { q: "Receiving a refund or replacement for a defective phone exercises the right to:", options: ["Redress", "Hoarding", "Monopolization", "Taxation"], a: 0, exp: "The right to redress entitles consumers to fair settlement for faulty goods." }
+        ]
+      },
+      {
+        id: 26,
+        grade: "Grade 12 (SS3)",
+        title: "Commercialization, Privatization & Deregulation",
+        summary: "Public sector reforms designed to improve efficiency, competition, and reduce state burden.",
+        notes: [
+          "Commercialization: Reorganizing a state enterprise to operate profitably while still owned by the government.",
+          "Privatization: Transferring ownership and control of a government-owned enterprise to private investors.",
+          "Deregulation: Removing or reducing government rules and controls in an industry to encourage competition."
+        ],
+        tips: [
+          "Classic WASSCE trap: Do NOT mix up Commercialization (still government-owned) with Privatization (ownership sold to private sector).",
+          "List pros (efficiency, less government debt) and cons (possible job cuts, higher prices for the poor)."
+        ],
+        quiz: [
+          { q: "Selling a government-owned airline to private investors is:", options: ["Commercialization", "Privatization", "Nationalization", "Centralization"], a: 1, exp: "Privatization transfers ownership from the state to private hands." },
+          { q: "Running a state firm strictly for profit while keeping state ownership is:", options: ["Deregulation", "Commercialization", "Privatization", "Liquidation"], a: 1, exp: "Commercialization retains public ownership but adopts business-like profit goals." }
+        ]
+      },
+      {
+        id: 27,
+        grade: "Grade 12 (SS3)",
+        title: "Introduction to Business Management",
+        summary: "Core management functions: Planning, Organizing, Directing, Controlling, and span of control.",
+        notes: [
+          "Management is getting work done effectively and efficiently through people and resources.",
+          "Core functions: Planning (setting goals), Organizing (assigning tasks/resources), Directing (leading & motivating), Staffing, and Controlling (monitoring results vs. goals).",
+          "Span of control refers to the number of subordinates reporting directly to one manager."
+        ],
+        tips: [
+          "Always define 'delegation of authority' and explain why managers delegate without escaping final accountability.",
+          "Organogram = visual chart showing the organization's hierarchy and reporting lines."
+        ],
+        quiz: [
+          { q: "Comparing actual sales against target sales to correct errors is:", options: ["Planning", "Organizing", "Controlling", "Staffing"], a: 2, exp: "Controlling monitors performance and takes corrective action." },
+          { q: "The number of employees directly supervised by one manager is the:", options: ["Chain of command", "Span of control", "Organogram", "Marketing mix"], a: 1, exp: "Span of control measures how many subordinates report to a supervisor." }
+        ]
+      },
+      {
+        id: 28,
+        grade: "Grade 12 (SS3)",
+        title: "Elements of Marketing & Marketing Mix (4Ps)",
+        summary: "Identifying customer needs, market segmentation, and the 4Ps: Product, Price, Place, Promotion.",
+        notes: [
+          "Marketing identifies, anticipates, and satisfies customer wants profitably—broader than just selling.",
+          "The Marketing Mix (4Ps): Product (design, quality, branding), Price (value & discounts), Place (distribution channels), and Promotion (advertising, PR, sales promotion).",
+          "Market segmentation divides customers into groups by age, income, location, or tastes to target them effectively."
+        ],
+        tips: [
+          "Memorize the 4Ps and give one short example for each in essay answers.",
+          "Sales promotion examples: coupons, free samples, 'buy one get one free', and loyalty cards."
+        ],
+        quiz: [
+          { q: "Which of the following is NOT one of the 4Ps of Marketing?", options: ["Product", "Price", "Profit", "Promotion"], a: 2, exp: "The 4Ps are Product, Price, Place, and Promotion." },
+          { q: "Dividing a broad market into smaller groups with similar needs is:", options: ["Market segmentation", "Privatization", "Deregulation", "Subrogation"], a: 0, exp: "Segmentation helps firms tailor products to specific customer groups." }
+        ]
+      },
+      {
+        id: 29,
+        grade: "Grade 12 (SS3)",
+        title: "Introduction to Business Law",
+        summary: "Contract of Sale of Goods, Agency, Hire Purchase Act, and valid contract elements.",
+        notes: [
+          "A valid contract requires Offer, Acceptance, Consideration (something of value), Capacity, Free Consent, and Legality.",
+          "Under a Contract of Sale of Goods, goods must match description, be of merchantable quality, and be fit for purpose.",
+          "Agency creates a relationship where an Agent acts legally on behalf of a Principal."
+        ],
+        tips: [
+          "Remember: An 'invitation to treat' (like displaying goods on a shop shelf) is NOT a legal offer.",
+          "The Hire Purchase Act protects buyers by requiring written agreements and restricting unfair repossession."
+        ],
+        quiz: [
+          { q: "A person legally authorized to act on behalf of a Principal is an:", options: ["Agent", "Guarantor", "Broker only", "Consumer"], a: 0, exp: "In agency law, the Agent binds the Principal in contracts." },
+          { q: "Something of value exchanged to make a contract legally binding is:", options: ["Consideration", "A rebate", "An invitation to treat", "Goodwill"], a: 0, exp: "Consideration is the price or value supporting a contract." }
+        ]
+      },
+      {
+        id: 30,
+        grade: "Grade 12 (SS3)",
+        title: "Economic Groupings in West Africa",
+        summary: "ECOWAS, WADB, and Lake Chad Basin Commission—objectives, achievements, and challenges.",
+        notes: [
+          "ECOWAS (Economic Community of West African States) promotes free movement of people/goods, regional trade, peace, and infrastructure integration.",
+          "Other key regional bodies include the West African Development Bank (WADB) and the Lake Chad Basin Commission (managing shared water & agricultural resources).",
+          "Challenges: Language barriers, poor transport links, currency differences, political instability, and unpaid member contributions."
+        ],
+        tips: [
+          "In WASSCE essays, balance ECOWAS achievements (free movement, peacekeeping) with realistic challenges (multiple currencies, smuggling).",
+          "Know the year ECOWAS was founded: 1975 (Treaty of Lagos)."
+        ],
+        quiz: [
+          { q: "Which major regional body promotes free movement of goods and people in West Africa?", options: ["ECOWAS", "OPEC", "NATO", "EU"], a: 0, exp: "ECOWAS drives economic integration across West African member states." },
+          { q: "Which challenge commonly slows down West African regional trade?", options: ["Too few languages", "Currency differences and poor transport links", "Excessive rail networks", "Lack of agricultural goods"], a: 1, exp: "Different currencies and inadequate cross-border roads/rail hinder trade." }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "wassce_commerce_completed_v1";
+
+    let state = {
+      activeGrade: "all",
+      searchQuery: "",
+      completedIds: loadCompleted(),
+      activeTopicId: null,
+      quizAnswers: {}
+    };
+
+    function loadCompleted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completedIds));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function renderProgress() {
+      const total = TOPICS.length;
+      const done = state.completedIds.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressLabel").textContent = `${done} / ${total} Completed (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderGradeTabs() {
+      const container = document.getElementById("gradeTabs");
+      container.innerHTML = "";
+      GRADE_TABS.forEach(tab => {
+        const isActive = state.activeGrade === tab.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        btn.textContent = tab.label;
+        btn.className = isActive
+          ? "shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-navy text-white shadow-sm transition"
+          : "shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:border-teal hover:text-navy transition";
+        btn.addEventListener("click", () => {
+          state.activeGrade = tab.id;
+          renderGradeTabs();
+          renderTopics();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTopics() {
+      const container = document.getElementById("topicsContainer");
+      const empty = document.getElementById("emptyState");
+      const countEl = document.getElementById("resultsCount");
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = TOPICS.filter(t => {
+        const matchGrade = state.activeGrade === "all" || t.grade === state.activeGrade;
+        const matchSearch =
+          !q ||
+          t.title.toLowerCase().includes(q) ||
+          t.summary.toLowerCase().includes(q) ||
+          t.grade.toLowerCase().includes(q) ||
+          t.notes.some(n => n.toLowerCase().includes(q));
+        return matchGrade && matchSearch;
+      });
+
+      countEl.textContent = `Showing ${filtered.length} topic${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+
+      const gradesToShow = state.activeGrade === "all"
+        ? ["Grade 10 (SS1)", "Grade 11 (SS2)", "Grade 12 (SS3)"]
+        : [state.activeGrade];
+
+      container.innerHTML = gradesToShow.map(grade => {
+        const gradeTopics = filtered.filter(t => t.grade === grade);
+        if (gradeTopics.length === 0) return "";
+        const gradeDone = gradeTopics.filter(t => state.completedIds.includes(t.id)).length;
+
+        const cardsHtml = gradeTopics.map(t => {
+          const isDone = state.completedIds.includes(t.id);
+          return `
+            <article data-topic-id="${t.id}"
+              class="group bg-white rounded-2xl border ${isDone ? "border-teal/60" : "border-slate-200"} p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-teal transition cursor-pointer flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-softbg text-navy">
+                    Topic ${t.id}
+                  </span>
+                  ${isDone
+                    ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-teal">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                           <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                         </svg>
+                         Done
+                       </span>`
+                    : `<span class="text-[11px] font-medium text-slate-400">${t.quiz.length}-Q Quiz</span>`}
+                </div>
+                <h3 class="text-base font-bold text-navy group-hover:text-teal transition leading-snug mb-1.5">
+                  ${t.title}
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  ${t.summary}
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-teal">
+                <span>Notes &amp; Exam Tips</span>
+                <span class="group-hover:translate-x-1 transition-transform">Study →</span>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section>
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+              <h2 class="text-base sm:text-lg font-extrabold text-navy">${grade}</h2>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600">
+                ${gradeDone} / ${gradeTopics.length} done
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      container.querySelectorAll("article[data-topic-id]").forEach(card => {
+        card.addEventListener("click", () => {
+          openStudyModal(Number(card.getAttribute("data-topic-id")));
+        });
+      });
+    }
+
+    function openStudyModal(topicId) {
+      const topic = TOPICS.find(t => t.id === topicId);
+      if (!topic) return;
+
+      state.activeTopicId = topic.id;
+      state.quizAnswers = {};
+
+      document.getElementById("modalGradeBadge").textContent = topic.grade;
+      document.getElementById("modalTopicNum").textContent = `Topic ${topic.id} of 30`;
+      document.getElementById("modalTitle").textContent = topic.title;
+
+      document.getElementById("modalNotes").innerHTML = topic.notes
+        .map(n => `<li class="flex items-start gap-2.5"><span class="text-teal font-bold mt-0.5">•</span><span>${n}</span></li>`)
+        .join("");
+
+      document.getElementById("modalTips").innerHTML = topic.tips
+        .map(tip => `<li class="flex items-start gap-2.5"><span class="text-amber-600 font-bold mt-0.5">★</span><span>${tip}</span></li>`)
+        .join("");
+
+      renderQuiz(topic);
+      updateCompleteBtn();
+
+      document.getElementById("studyModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      document.getElementById("modalBody").scrollTop = 0;
+    }
+
+    function closeStudyModal() {
+      document.getElementById("studyModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+      state.activeTopicId = null;
+    }
+
+    function updateCompleteBtn() {
+      const btn = document.getElementById("toggleCompleteBtn");
+      const isDone = state.completedIds.includes(state.activeTopicId);
+      if (isDone) {
+        btn.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm bg-teal/15 text-teal-dark hover:bg-teal/25";
+        btn.textContent = "✓ Completed (Tap to Unmark)";
+      } else {
+        btn.className = "flex-1 py-3 px-4 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm bg-teal text-white hover:bg-teal-dark";
+        btn.textContent = "Mark as Completed";
+      }
+    }
+
+    function renderQuiz(topic) {
+      const quizEl = document.getElementById("modalQuiz");
+      const badge = document.getElementById("quizScoreBadge");
+
+      let correct = 0;
+      const answered = Object.keys(state.quizAnswers).length;
+      topic.quiz.forEach((item, i) => {
+        if (state.quizAnswers[i] === item.a) correct++;
+      });
+
+      badge.textContent = answered === 0
+        ? `${topic.quiz.length} Questions`
+        : `Score: ${correct} / ${topic.quiz.length}`;
+
+      quizEl.innerHTML = topic.quiz.map((item, qIdx) => {
+        const chosen = state.quizAnswers[qIdx];
+        const isAnswered = chosen !== undefined;
+        const isRight = chosen === item.a;
+
+        const opts = item.options.map((opt, optIdx) => {
+          let cls = "bg-white border-slate-200 text-slate-700 hover:border-teal";
+          if (isAnswered) {
+            if (optIdx === item.a) {
+              cls = "bg-teal/10 border-teal text-navy font-semibold";
+            } else if (optIdx === chosen) {
+              cls = "bg-red-50 border-red-400 text-red-800";
+            } else {
+              cls = "bg-slate-50 border-slate-200 text-slate-400";
+            }
+          }
+          return `
+            <button type="button" data-q="${qIdx}" data-opt="${optIdx}" ${isAnswered ? "disabled" : ""}
+              class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition ${cls}">
+              ${opt}
+            </button>
+          `;
+        }).join("");
+
+        const feedback = isAnswered
+          ? `<p class="mt-2.5 text-xs sm:text-sm p-3 rounded-lg ${isRight ? "bg-teal/10 text-navy border border-teal/30" : "bg-red-50 text-red-900 border border-red-200"}">
+               <strong>${isRight ? "Correct!" : "Incorrect."}</strong> ${item.exp}
+             </p>`
+          : "";
+
+        return `
+          <div class="bg-softbg rounded-xl p-4 border border-slate-200">
+            <p class="text-sm font-semibold text-navy mb-3">Q${qIdx + 1}. ${item.q}</p>
+            <div class="space-y-2">${opts}</div>
+            ${feedback}
+          </div>
+        `;
+      }).join("");
+
+      quizEl.querySelectorAll("button[data-q]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.quizAnswers[Number(btn.getAttribute("data-q"))] = Number(btn.getAttribute("data-opt"));
+          renderQuiz(topic);
+        });
+      });
+    }
+
+    // Event Listeners
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      renderTopics();
+    });
+
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      state.activeGrade = "all";
+      state.searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      renderGradeTabs();
+      renderTopics();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeStudyModal);
+    document.getElementById("doneModalBtn").addEventListener("click", closeStudyModal);
+    document.getElementById("modalBackdrop").addEventListener("click", closeStudyModal);
+
+    document.getElementById("toggleCompleteBtn").addEventListener("click", () => {
+      const id = state.activeTopicId;
+      if (id === null) return;
+      const idx = state.completedIds.indexOf(id);
+      if (idx === -1) {
+        state.completedIds.push(id);
+        showToast("Topic marked as completed!");
+      } else {
+        state.completedIds.splice(idx, 1);
+        showToast("Topic unmarked.");
+      }
+      saveCompleted();
+      renderProgress();
+      renderTopics();
+      updateCompleteBtn();
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      if (state.completedIds.length === 0) {
+        showToast("No progress to reset yet.");
+        return;
+      }
+      state.completedIds = [];
+      saveCompleted();
+      renderProgress();
+      renderTopics();
+      showToast("Progress reset.");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && state.activeTopicId !== null) {
+        closeStudyModal();
+      }
+    });
+
+    // Initial Render
+    renderProgress();
+    renderGradeTabs();
+    renderTopics();
+  </script>
+</body>
+</html>
+```
